@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北海道自駕遊 行程規劃</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 隱藏水平捲軸但保留滑動功能 */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* 日系冰雪風背景底色延伸 */
+        body {
+            background-color: #F0F8FF; /* 艾莉絲藍，呼應冰雪風格 */
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased max-w-md mx-auto relative bg-white shadow-xl min-h-screen">
+    <div id="app">
+        
+        <header class="relative w-full h-[250px]">
+            <img src="https://images.unsplash.com/photo-1542385262-cea4faab6fc1?auto=format&fit=crop&w=1920&q=80" 
+                 alt="Hokkaido Banner" class="w-full h-full object-cover">
+            
+            <div class="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
+
+            <nav class="absolute bottom-6 right-4 flex space-x-3">
+                <button v-for="(tab, index) in tabs" :key="index"
+                        @click="activeTab = index"
+                        :class="['w-10 h-10 rounded-full flex items-center justify-center text-white backdrop-blur-sm transition', 
+                                 activeTab === index ? 'bg-blue-500 shadow-lg' : 'bg-white/30 hover:bg-white/50']">
+                    <i :class="tab.icon"></i>
+                </button>
+            </nav>
+        </header>
+
+        <main class="relative -mt-4 bg-[#F0F8FF] rounded-t-3xl min-h-[calc(100vh-230px)] p-5 z-10">
+            
+            <section v-show="activeTab === 0">
+                <div class="flex overflow-x-auto no-scrollbar space-x-4 pb-4">
+                    <div v-for="(day, index) in days" :key="index"
+                         @click="activeDay = index"
+                         :class="['flex flex-col items-center min-w-[60px] p-2 rounded-2xl cursor-pointer transition',
+                                  activeDay === index ? 'bg-blue-500 text-white shadow-md' : 'bg-white text-gray-500']">
+                        <span class="text-lg font-bold">{{ day.weekday }}</span>
+                        <span class="text-sm">{{ day.date }}</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-xl p-3 mb-4 flex items-center justify-between shadow-sm border-l-4 border-blue-300">
+                    <div class="flex items-center space-x-2">
+                        <i class="fa-solid fa-snowflake text-blue-400 text-xl"></i>
+                        <span class="font-medium">札幌市</span>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-lg">-2°C</div>
+                        <div class="text-xs text-gray-500">體感 -5°C</div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="flex items-center justify-center text-xs text-gray-400 space-x-2">
+                        <i class="fa-solid fa-car"></i>
+                        <span>開車 45 分鐘</span>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 shadow-sm relative">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2 py-1 rounded">景點</span>
+                            <button class="text-gray-400 hover:text-blue-500"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                        </div>
+                        <h3 class="font-bold text-lg text-gray-800">小樽運河</h3>
+                        <p class="text-sm text-gray-500 mt-1"><i class="fa-regular fa-clock mr-1"></i> 全天開放</p>
+                        <p class="text-sm text-gray-500"><i class="fa-solid fa-ticket mr-1"></i> 免費</p>
+                        <div class="mt-3 text-sm text-gray-600 bg-gray-50 p-2 rounded">
+                            備註：記得帶相機，晚上點燈很美。
+                        </div>
+                        <a href="https://maps.google.com" target="_blank" class="absolute bottom-4 right-4 text-blue-500 bg-blue-50 w-8 h-8 rounded-full flex items-center justify-center">
+                            <i class="fa-solid fa-location-arrow"></i>
+                        </a>
+                    </div>
+                </div>
+            </section>
+
+            <section v-show="activeTab === 1" class="space-y-4">
+                <h2 class="font-bold text-xl mb-4 text-blue-800">旅遊資訊</h2>
+                
+                <div class="bg-white p-4 rounded-2xl shadow-sm">
+                    <h3 class="font-bold mb-2 border-b pb-2"><i class="fa-solid fa-calculator text-blue-400 mr-2"></i>匯率換算</h3>
+                    <div class="flex items-center space-x-2 mt-3">
+                        <input type="number" placeholder="日幣(JPY)" class="bg-gray-100 p-2 rounded w-full text-right" value="10000">
+                        <i class="fa-solid fa-arrow-right-arrow-left text-gray-400"></i>
+                        <div class="bg-blue-50 p-2 rounded w-full text-right font-bold text-blue-700">約 NT$ 2,150</div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm">
+                    <h3 class="font-bold mb-2 border-b pb-2"><i class="fa-solid fa-plane-departure text-blue-400 mr-2"></i>航班資訊 (去程)</h3>
+                    <div class="flex justify-between items-center mt-3">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold">TPE</div>
+                            <div class="text-xs text-gray-500">08:30</div>
+                        </div>
+                        <div class="flex-1 px-4 text-center relative">
+                            <div class="border-t-2 border-dashed border-gray-300 w-full absolute top-1/2 left-0"></div>
+                            <i class="fa-solid fa-plane text-blue-500 relative bg-white px-2"></i>
+                            <div class="text-xs text-gray-400 mt-1">BR116 (4h 0m)</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold">CTS</div>
+                            <div class="text-xs text-gray-500">13:30</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-2xl shadow-sm">
+                    <h3 class="font-bold mb-2 border-b pb-2"><i class="fa-solid fa-bed text-blue-400 mr-2"></i>住宿資訊</h3>
+                    <p class="font-bold">星野 TOMAMU 度假村</p>
+                    <p class="text-sm text-gray-500 mt-1"><i class="fa-solid fa-phone mr-1"></i> +81 167-58-1111</p>
+                    <a href="#" class="text-sm text-blue-500 mt-2 inline-block"><i class="fa-solid fa-map-location-dot mr-1"></i> 開啟導航</a>
+                </div>
+            </section>
+
+            <section v-show="activeTab === 2">
+                <h2 class="font-bold text-xl mb-4 text-blue-800">購物清單</h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="h-24 bg-gray-200 flex items-center justify-center text-gray-400">
+                            <i class="fa-solid fa-image text-2xl"></i>
+                        </div>
+                        <div class="p-2 text-center text-sm font-bold">六花亭 奶油夾心餅乾</div>
+                    </div>
+                    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+                        <div class="h-24 bg-gray-200 flex items-center justify-center text-gray-400">
+                            <i class="fa-solid fa-image text-2xl"></i>
+                        </div>
+                        <div class="p-2 text-center text-sm font-bold">薯條三兄弟</div>
+                    </div>
+                </div>
+            </section>
+
+            <section v-show="activeTab === 3">
+                <div class="bg-blue-500 text-white p-5 rounded-2xl shadow-md mb-4 text-center">
+                    <div class="text-sm opacity-80 mb-1">總花費 (JPY)</div>
+                    <div class="text-3xl font-bold">¥ 124,500</div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center">
+                                <i class="fa-solid fa-utensils"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-sm">成吉思汗烤肉</div>
+                                <div class="text-xs text-gray-500">信用卡 • 12/06</div>
+                            </div>
+                        </div>
+                        <div class="font-bold text-red-500">- ¥ 8,500</div>
+                    </div>
+                </div>
+            </section>
+
+            <button v-show="activeTab !== 1" class="fixed bottom-6 right-1/2 translate-x-1/2 sm:translate-x-0 sm:right-6 sm:bottom-6 w-14 h-14 bg-blue-600 text-white rounded-full shadow-lg flex items-center justify-center text-2xl hover:bg-blue-700 transition z-50">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+
+        </main>
+    </div>
+
+    <script>
+        const { createApp } = Vue
+
+        createApp({
+            data() {
+                return {
+                    activeTab: 0,
+                    activeDay: 0,
+                    // 設定四個 Tab 及其對應的 ICON
+                    tabs: [
+                        { name: '每日行程', icon: 'fa-solid fa-location-dot' },
+                        { name: '資訊', icon: 'fa-solid fa-circle-info' },
+                        { name: '購物清單', icon: 'fa-solid fa-basket-shopping' },
+                        { name: '花費', icon: 'fa-solid fa-yen-sign' }
+                    ],
+                    // 日期假資料
+                    days: [
+                        { weekday: 'Fri', date: '6' },
+                        { weekday: 'Sat', date: '7' },
+                        { weekday: 'Sun', date: '8' },
+                        { weekday: 'Mon', date: '9' },
+                        { weekday: 'Tue', date: '10' }
+                    ]
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
